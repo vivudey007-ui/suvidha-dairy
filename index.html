@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suvidha Dairy — Healthy bhi... Tasty bhi... Suvidha bhi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <style>
+    :root {
+      --bg:       #080D17;
+      --bg2:      #0C1220;
+      --bg3:      #101828;
+      --text:     #EDE8DC;
+      --muted:    #8A9FB5;
+      --muted2:   #6A8299;
+      --gold:     #D4A853;
+      --gold2:    #E8C06A;
+      --gold3:    #F2D48A;
+      --blue:     #4A8FD4;
+      --blue2:    #2E72BA;
+      --blue3:    #1A5499;
+      --border:   rgba(74,143,212,0.14);
+      --border-g: rgba(212,168,83,0.35);
+      --fh: 'Montserrat', sans-serif;
+      --fb: 'Satoshi', sans-serif;
+      --ease: cubic-bezier(0.16,1,0.3,1);
+      --ease2: cubic-bezier(0.32,0.72,0,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;overflow-x:hidden;}
+    body{
+      font-family:var(--fb);
+      background:var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      cursor:none;
+    }
+    body::after{
+      content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+      opacity:0.03;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* CURSOR */
+    #cursor{
+      position:fixed;top:0;left:0;
+      width:10px;height:10px;
+      background:var(--gold);border-radius:50%;
+      pointer-events:none;z-index:99999;
+      transform:translate(-50%,-50%);
+      transition:width .2s,height .2s,background .2s;
+    }
+    #cursor-ring{
+      position:fixed;top:0;left:0;
+      width:40px;height:40px;
+      border:1.5px solid rgba(201,169,110,0.45);
+      border-radius:50%;
+      pointer-events:none;z-index:99998;
+      transform:translate(-50%,-50%);
+      transition:width .3s var(--ease),height .3s var(--ease),border-color .3s;
+    }
+    body.cursor-hover #cursor{width:14px;height:14px;background:var(--gold2);}
+    body.cursor-hover #cursor-ring{width:60px;height:60px;border-color:var(--gold);}
+
+    /* LOADER */
+    #loader{
+      position:fixed;inset:0;z-index:9997;background:var(--bg);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+    }
+    .loader-wordmark{
+      font-family:var(--fh);font-size:2rem;font-weight:800;
+      letter-spacing:0.05em;color:var(--text);opacity:0;
+    }
+    .loader-wordmark em{color:var(--gold);font-style:normal;}
+    .loader-tag{
+      font-size:0.65rem;font-weight:600;letter-spacing:0.25em;
+      text-transform:uppercase;color:var(--muted);opacity:0;margin-top:-1rem;
+    }
+    .loader-bar{width:220px;height:1px;background:var(--border-g);position:relative;overflow:hidden;}
+    .loader-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);}
+
+    /* NAV */
+    nav{
+      position:fixed;top:1.5rem;left:50%;transform:translateX(-50%);
+      z-index:500;width:calc(100% - 3rem);max-width:1200px;opacity:0;
+    }
+    .nav-inner{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:.875rem 1.5rem;
+      background:rgba(8,13,23,0.65);
+      backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);
+      border:1px solid var(--border-g);border-radius:999px;
+      box-shadow:0 8px 40px rgba(0,0,0,0.5),inset 0 1px 0 rgba(212,168,83,0.18),0 0 0 1px rgba(212,168,83,0.06);
+    }
+    .nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;}
+    .nav-logo-img{
+      width:34px;height:34px;border-radius:50%;object-fit:cover;
+      border:1px solid var(--border-g);
+      background:var(--bg2);
+    }
+    .nav-brand-name{font-family:var(--fh);font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.3px;}
+    .nav-brand-name em{color:var(--gold);font-style:normal;}
+    .nav-links{display:flex;gap:2rem;list-style:none;}
+    .nav-links a{
+      font-size:.75rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--muted);text-decoration:none;transition:color .3s;
+    }
+    .nav-links a:hover{color:var(--text);}
+    .nav-btn{
+      display:inline-flex;align-items:center;gap:.5rem;
+      padding:.65rem 1.4rem;border-radius:999px;
+      background:var(--gold);color:var(--bg);
+      font-family:var(--fb);font-size:.75rem;font-weight:700;
+      letter-spacing:.08em;text-transform:uppercase;
+      border:none;cursor:none;text-decoration:none;
+      transition:all .4s var(--ease2);
+    }
+    .nav-btn:hover{background:var(--gold2);transform:scale(1.04);}
+
+    /* HERO */
+    #hero{
+      position:relative;height:100dvh;min-height:700px;
+      overflow:hidden;display:flex;align-items:center;
+    }
+    /* Video background */
+    .hero-video-wrap{position:absolute;inset:0;z-index:0;background:#060B14;}
+    .hero-video-wrap video{
+      position:absolute;inset:0;
+      width:100%;height:100%;object-fit:cover;
+      filter:saturate(0.55) brightness(0.38);
+      display:block;
+    }
+    .hero-video-wrap .hero-vid-fallback{
+      position:absolute;inset:0;
+      background:
+        radial-gradient(ellipse at 65% 50%,rgba(74,143,212,0.15) 0%,transparent 50%),
+        radial-gradient(ellipse at 20% 20%,rgba(201,169,110,0.08) 0%,transparent 45%),
+        linear-gradient(145deg,#060B14 0%,#0C1828 40%,#0A1630 70%,#0E1E38 100%);
+      animation:bgShift 12s ease-in-out infinite alternate;
+    }
+    @keyframes bgShift{
+      0%{background-position:0% 50%;}
+      100%{background-position:100% 50%;}
+    }
+    /* Gradient overlay on video */
+    .hero-overlay{
+      position:absolute;inset:0;z-index:1;
+      background:
+        linear-gradient(to right,rgba(8,13,23,0.92) 35%,rgba(8,13,23,0.4) 65%,rgba(8,13,23,0.15) 100%),
+        linear-gradient(to top,rgba(8,13,23,0.6) 0%,transparent 50%);
+    }
+    .hero-overlay-glow{
+      position:absolute;inset:0;z-index:1;
+      background:radial-gradient(ellipse at 70% 50%,rgba(74,143,212,0.08) 0%,transparent 55%);
+    }
+    /* Grain on hero */
+    .hero-grain{
+      position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0.04;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+    /* Particles */
+    .hero-particles{position:absolute;inset:0;pointer-events:none;z-index:2;}
+    .hparticle{position:absolute;border-radius:50%;background:rgba(201,169,110,0.08);}
+
+    /* Product float */
+    .hero-product-wrap{
+      position:absolute;right:-2%;top:42%;
+      transform:translateY(-58%);
+      width:min(54vw,760px);perspective:1200px;
+      z-index:4;will-change:transform;
+    }
+    .hero-product-stage{transform-style:preserve-3d;}
+    .hero-product-shadow{
+      position:absolute;bottom:-44px;left:50%;
+      transform:translateX(-50%);
+      width:50%;height:22px;
+      background:radial-gradient(ellipse,rgba(201,169,110,0.25) 0%,transparent 70%);
+      border-radius:50%;animation:shadowPulse 5s ease-in-out infinite;
+    }
+    @keyframes shadowPulse{
+      0%,100%{transform:translateX(-50%) scaleX(1);opacity:.5;}
+      50%{transform:translateX(-50%) scaleX(.78);opacity:.22;}
+    }
+    .hero-photo-img{
+      width:100%;height:auto;display:block;object-fit:contain;
+      animation:productLoop 7s ease-in-out infinite;
+      filter:drop-shadow(0 40px 100px rgba(0,0,0,.65)) drop-shadow(0 0 60px rgba(201,169,110,.2));
+    }
+    @keyframes productLoop{
+      0%{transform:translateY(0) rotate(-.8deg) scale(1);}
+      20%{transform:translateY(-18px) rotate(.4deg) scale(1.015);}
+      45%{transform:translateY(-32px) rotate(1.2deg) scale(1.025);}
+      70%{transform:translateY(-18px) rotate(.2deg) scale(1.015);}
+      100%{transform:translateY(0) rotate(-.8deg) scale(1);}
+    }
+
+    /* Hero text */
+    .hero-content{
+      position:relative;z-index:5;
+      padding:0 8vw;max-width:860px;will-change:transform;
+    }
+    .hero-eyebrow{
+      font-size:.68rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;
+      color:var(--gold);margin-bottom:1.75rem;
+      display:flex;align-items:center;gap:.875rem;
+      opacity:0;transform:translateY(20px);
+    }
+    .hero-eyebrow-line{width:2.5rem;height:1px;background:var(--gold);}
+    .hero-title-wrap{overflow:hidden;margin-bottom:1.5rem;}
+    .hero-title{
+      font-family:var(--fh);
+      font-size:clamp(2.8rem,6.2vw,5.2rem);
+      font-weight:900;line-height:1.0;
+      color:var(--text);letter-spacing:-2px;
+      transform:translateY(110%);display:block;
+      background:none;-webkit-text-fill-color:var(--text);
+    }
+    .hero-title .accent{color:var(--gold);display:block;text-shadow:0 0 40px rgba(212,168,83,.4),0 0 80px rgba(212,168,83,.15);}
+    .hero-tagline-sub{
+      font-family:var(--fh);font-size:clamp(.72rem,1.1vw,.82rem);
+      font-weight:700;letter-spacing:.18em;
+      color:var(--blue);text-transform:uppercase;
+      margin-bottom:1.25rem;opacity:0;transform:translateY(16px);
+    }
+    .hero-body{
+      font-size:.95rem;font-weight:300;line-height:1.8;
+      color:rgba(237,232,220,.6);max-width:400px;margin-bottom:2.5rem;
+      opacity:0;transform:translateY(16px);
+    }
+    .hero-ctas{display:flex;gap:.875rem;align-items:center;flex-wrap:wrap;opacity:0;transform:translateY(16px);}
+    .btn-hero-primary{
+      display:inline-flex;align-items:center;gap:.625rem;
+      padding:1rem 2.25rem;background:var(--gold);color:var(--bg);
+      border:none;border-radius:999px;
+      font-family:var(--fb);font-size:.82rem;font-weight:700;letter-spacing:.08em;
+      cursor:none;transition:all .4s var(--ease2);text-transform:uppercase;
+    }
+    .btn-hero-primary:hover{background:var(--gold2);transform:translateY(-3px) scale(1.03);box-shadow:0 20px 50px rgba(201,169,110,.3);}
+    .btn-hero-primary:active{transform:scale(.97);}
+    .btn-hero-primary .arrow-box{
+      width:1.75rem;height:1.75rem;border-radius:50%;
+      background:rgba(8,13,23,.2);display:flex;align-items:center;justify-content:center;
+      font-size:.7rem;transition:transform .3s var(--ease2);
+    }
+    .btn-hero-primary:hover .arrow-box{transform:translate(2px,-2px) scale(1.1);}
+    .btn-hero-ghost{
+      padding:.9375rem 1.75rem;background:rgba(74,143,212,.1);color:var(--text);
+      border:1px solid rgba(74,143,212,.3);border-radius:999px;
+      font-family:var(--fb);font-size:.82rem;font-weight:500;
+      cursor:none;transition:all .3s;
+    }
+    .btn-hero-ghost:hover{background:rgba(74,143,212,.18);border-color:rgba(74,143,212,.5);}
+
+    /* Scroll hint */
+    .scroll-hint{
+      position:absolute;bottom:2.25rem;left:50%;transform:translateX(-50%);
+      display:flex;flex-direction:column;align-items:center;gap:.5rem;
+      z-index:5;opacity:0;
+    }
+    .scroll-track{
+      width:1px;height:52px;background:rgba(201,169,110,.15);
+      position:relative;overflow:hidden;
+    }
+    .scroll-track::after{
+      content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;
+      background:linear-gradient(to bottom,transparent,var(--gold),var(--gold2));
+      animation:trackMove 2.2s ease-in-out infinite;
+    }
+    @keyframes trackMove{0%{top:-100%;}100%{top:100%;}}
+
+    /* STATS BAR */
+    .stats-row{
+      display:flex;border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      background:var(--bg2);
+    }
+    .stat-col{
+      flex:1;padding:2.5rem 1.5rem;text-align:center;
+      border-right:1px solid var(--border);
+      opacity:0;transform:translateY(24px);
+    }
+    .stat-col:last-child{border-right:none;}
+    .stat-num-big{
+      font-family:var(--fh);
+      font-size:clamp(2.5rem,4vw,3.5rem);
+      font-weight:900;color:var(--gold);line-height:1;
+      letter-spacing:-1px;margin-bottom:.35rem;display:block;
+      text-shadow:0 0 30px rgba(212,168,83,.5),0 0 60px rgba(212,168,83,.2);
+    }
+    .stat-num-big em{font-style:normal;color:var(--blue);}
+    .stat-label-sm{
+      font-size:.68rem;font-weight:600;letter-spacing:.16em;
+      text-transform:uppercase;color:var(--muted);display:block;
+    }
+
+    /* MARQUEE */
+    .marquee-bar{
+      padding:1.75rem 0;border-bottom:1px solid var(--border);
+      overflow:hidden;background:var(--bg);
+    }
+    .marquee-inner{display:flex;gap:3rem;animation:mq 20s linear infinite;white-space:nowrap;}
+    .mq-item{
+      display:flex;align-items:center;gap:2rem;flex-shrink:0;
+      font-family:var(--fh);font-size:.9rem;font-weight:700;
+      letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    }
+    .mq-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+    @keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+    /* ── SHARED SECTION STYLES ── */
+    .section-chip{
+      font-size:.65rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;
+      color:var(--gold);margin-bottom:.875rem;
+      display:flex;align-items:center;gap:.625rem;
+    }
+    .section-chip::after{content:'';width:2.5rem;height:1px;background:var(--gold);opacity:.5;}
+    .section-title{
+      font-family:var(--fh);
+      font-size:clamp(2rem,3.5vw,3.5rem);
+      font-weight:900;color:var(--text);
+      letter-spacing:-1.5px;line-height:1.0;
+    }
+    .section-title em{color:var(--blue);font-style:normal;}
+    .link-arrow{
+      font-size:.75rem;font-weight:700;color:var(--gold);text-decoration:none;
+      display:flex;align-items:center;gap:.4rem;padding-bottom:.2rem;
+      border-bottom:1px solid var(--gold);transition:gap .2s;margin-bottom:.5rem;
+    }
+    .link-arrow:hover{gap:.75rem;}
+
+    /* ── PRODUCTS (ScrollTiltedGrid) ── */
+    #products{
+      background:var(--bg);
+      padding:8rem 0 4rem;
+      overflow:hidden;
+      position:relative;
+    }
+    .stg-header{
+      text-align:center;
+      padding:0 4vw 4rem;
+    }
+    .stg-grid{
+      margin:0 auto;
+      width:100%;
+      max-width:600px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:2.5rem;
+      padding:10vh 1.5rem;
+    }
+    .stg-tile{
+      position:relative;
+      z-index:10;
+    }
+    .stg-tile-outer{
+      width:100%;
+      aspect-ratio:3/4;
+      overflow:hidden;
+      border-radius:.5rem;
+      will-change:filter,transform;
+      transform-style:preserve-3d;
+    }
+    .stg-tile-inner{
+      position:absolute;
+      inset:0;
+      background-size:cover;
+      background-position:center;
+      will-change:transform;
+    }
+    .stg-tile-label{
+      position:absolute;
+      bottom:0;left:0;right:0;
+      padding:.75rem 1rem;
+      background:linear-gradient(to top,rgba(0,0,0,.75),transparent);
+      font-family:var(--fb);font-size:.8rem;font-weight:600;
+      color:#fff;letter-spacing:.05em;text-transform:uppercase;
+      border-radius:0 0 .5rem .5rem;
+      opacity:0;transition:opacity .3s;
+    }
+    .stg-tile:hover .stg-tile-label{opacity:1;}
+    .prod-section-title{
+      font-family:var(--fh);
+      font-size:clamp(2.5rem,5vw,5rem);
+      font-weight:900;line-height:.95;letter-spacing:-2px;color:var(--text);
+      margin-top:1rem;margin-bottom:1rem;
+    }
+    .prod-section-title em{color:var(--gold);font-style:normal;}
+    .prod-section-sub{
+      font-size:.9rem;color:var(--muted);font-weight:300;line-height:1.7;
+    }
+
+    /* ── STORY (Apple immersive) ── */
+    #story{
+      padding:10rem 4rem;
+      position:relative;overflow:hidden;
+      border-top:1px solid var(--border);
+    }
+    #story::before{
+      content:'';position:absolute;inset:0;pointer-events:none;
+      background:
+        radial-gradient(ellipse at 80% 30%,rgba(74,143,212,.07) 0%,transparent 50%),
+        radial-gradient(ellipse at 10% 70%,rgba(201,169,110,.04) 0%,transparent 45%);
+    }
+    .story-grid{
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:6rem;align-items:center;
+      max-width:1200px;margin:0 auto;position:relative;z-index:2;
+    }
+    .story-lhs .section-chip{color:var(--gold);}
+    /* Sparkle gradient line — mirrors SparklesPreview gradient bars */
+    .story-sparkle-line{
+      position:relative;height:2px;width:100%;max-width:360px;margin:1.25rem 0 1.5rem;overflow:visible;
+    }
+    .story-sparkle-line::before{
+      content:'';position:absolute;inset-x-0 top-0;height:2px;
+      background:linear-gradient(90deg,transparent,var(--gold),transparent);
+      filter:blur(1px);
+    }
+    .story-sparkle-line::after{
+      content:'';position:absolute;left:20%;right:20%;top:0;height:4px;
+      background:linear-gradient(90deg,transparent,var(--gold2),transparent);
+      filter:blur(3px);
+    }
+    .story-body{font-size:.95rem;line-height:1.85;color:var(--muted);margin:.5rem 0 1rem;max-width:440px;font-weight:300;}
+    .story-tagline{font-family:var(--fh);font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:2rem;}
+    .btn-outline{
+      padding:.9375rem 2.5rem;border-radius:999px;
+      background:transparent;color:var(--text);
+      border:1.5px solid rgba(74,143,212,.35);
+      font-family:var(--fb);font-size:.9rem;font-weight:500;
+      cursor:none;transition:all .3s;
+    }
+    .btn-outline:hover{background:rgba(74,143,212,.08);border-color:rgba(74,143,212,.6);}
+    /* 3D stat chips */
+    .story-stats-3d{
+      display:grid;grid-template-columns:repeat(3,1fr);
+      gap:1rem;margin-top:3.5rem;
+      padding-top:3rem;border-top:1px solid var(--border);
+    }
+    .stat-chip{
+      background:var(--bg2);
+      border:1px solid var(--border);
+      border-radius:1rem;padding:1.5rem 1rem;
+      text-align:center;
+      transform-style:preserve-3d;
+      transition:transform .5s var(--ease),border-color .3s,box-shadow .5s;
+      cursor:none;
+      opacity:0;transform:translateY(20px);
+    }
+    .stat-chip:hover{
+      transform:translateY(-6px) rotateX(4deg);
+      border-color:var(--border-g);
+      box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 20px rgba(201,169,110,.06);
+    }
+    .stat-chip-n{
+      font-family:var(--fh);font-size:2.5rem;font-weight:900;
+      color:var(--gold);letter-spacing:-1.5px;line-height:1;
+      display:block;margin-bottom:.3rem;
+      text-shadow:0 0 24px rgba(212,168,83,.45);
+    }
+    .stat-chip-n em{font-style:normal;color:var(--gold2);}
+    .stat-chip-l{font-size:.65rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+    /* Story right: floating 3D card stack */
+    .story-rhs{position:relative;perspective:1000px;}
+    .story-3d-stack{
+      position:relative;
+      width:100%;aspect-ratio:4/5;
+      transform-style:preserve-3d;
+    }
+    .story-card-back{
+      position:absolute;inset:0;
+      border-radius:1.5rem;
+      background:linear-gradient(145deg,#0C1828,#091420);
+      border:1px solid var(--border);
+      transform:rotate(3deg) translateZ(-20px) scale(.95);
+      opacity:.5;
+    }
+    .story-card-mid{
+      position:absolute;inset:0;
+      border-radius:1.5rem;
+      background:linear-gradient(145deg,#0E1A2C,#0C1828);
+      border:1px solid rgba(74,143,212,.15);
+      transform:rotate(1.5deg) translateZ(-8px) scale(.975);
+      opacity:.75;
+    }
+    .story-card-front{
+      position:absolute;inset:0;
+      border-radius:1.5rem;overflow:hidden;
+      background:var(--bg2);
+      border:1px solid var(--border-g);
+      box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .story-card-front .story-img-inner{
+      position:absolute;inset:0;
+      background:
+        radial-gradient(ellipse at 40% 40%,rgba(74,143,212,.12) 0%,transparent 55%),
+        radial-gradient(ellipse at 70% 70%,rgba(201,169,110,.06) 0%,transparent 45%),
+        linear-gradient(160deg,#0C1828,#080D17);
+    }
+    .story-tag{
+      position:absolute;bottom:-1.5rem;left:-1.5rem;z-index:10;
+      background:linear-gradient(135deg,var(--gold),var(--gold2));
+      border-radius:1rem;padding:1.25rem 1.5rem;color:var(--bg);
+      box-shadow:0 20px 40px rgba(212,168,83,.45),0 0 60px rgba(212,168,83,.2);
+      transition:transform .5s var(--ease);
+    }
+    .story-3d-stack:hover .story-tag{transform:translateY(-6px) scale(1.04);}
+    .story-tag-n{font-family:var(--fh);font-size:2.375rem;font-weight:900;line-height:1;letter-spacing:-1px;}
+    .story-tag p{font-size:.75rem;opacity:.75;margin-top:.125rem;font-weight:600;}
+
+    /* ── QUALITY — Lamp effect ── */
+    #quality{
+      padding:0 4rem 8rem;
+      position:relative;overflow:hidden;
+      background:var(--bg);
+    }
+
+    /* Lamp container — full-width header area */
+    .lamp-container{
+      position:relative;
+      width:100%;
+      min-height:28rem;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:flex-end;
+      overflow:hidden;
+      margin-bottom:4rem;
+      /* scale-y-125 from original */
+      padding-bottom:3rem;
+    }
+
+    /* bg fill behind conic beams */
+    .lamp-bg{ position:absolute;inset:0;background:var(--bg);z-index:0; }
+
+    /* LEFT conic beam */
+    .lamp-beam-left{
+      position:absolute;
+      top:0; right:50%;
+      height:14rem; width:0;           /* animates to 30rem */
+      background: conic-gradient(from 70deg at center top,
+        var(--gold) 0deg, transparent 60deg, transparent 360deg);
+      overflow:visible;
+      z-index:1;
+      opacity:0;
+    }
+    .lamp-beam-left .lamp-mask-bottom{
+      position:absolute;bottom:0;left:0;width:100%;height:10rem;
+      background:linear-gradient(to top,var(--bg),transparent);z-index:5;
+    }
+    .lamp-beam-left .lamp-mask-side{
+      position:absolute;bottom:0;left:0;width:10rem;height:100%;
+      background:linear-gradient(to right,var(--bg),transparent);z-index:5;
+    }
+
+    /* RIGHT conic beam */
+    .lamp-beam-right{
+      position:absolute;
+      top:0; left:50%;
+      height:14rem; width:0;           /* animates to 30rem */
+      background: conic-gradient(from 290deg at center top,
+        transparent 0deg, transparent 300deg, var(--gold) 360deg);
+      overflow:visible;
+      z-index:1;
+      opacity:0;
+    }
+    .lamp-beam-right .lamp-mask-bottom{
+      position:absolute;bottom:0;right:0;width:100%;height:10rem;
+      background:linear-gradient(to top,var(--bg),transparent);z-index:5;
+    }
+    .lamp-beam-right .lamp-mask-side{
+      position:absolute;bottom:0;right:0;width:10rem;height:100%;
+      background:linear-gradient(to left,var(--bg),transparent);z-index:5;
+    }
+
+    /* Background haze */
+    .lamp-haze{
+      position:absolute;top:50%;left:50%;
+      transform:translate(-50%,3rem) scaleX(1.5);
+      width:100%;height:12rem;
+      background:var(--bg);filter:blur(40px);
+      z-index:2;pointer-events:none;
+    }
+
+    /* Central glow orb */
+    .lamp-orb{
+      position:absolute;top:50%;left:50%;
+      transform:translate(-50%,-50%);
+      width:0; height:9rem;              /* animates to 16rem wide */
+      border-radius:50%;
+      background:rgba(212,168,83,.55);
+      filter:blur(40px);
+      z-index:3;opacity:0;
+    }
+
+    /* Bright horizontal line */
+    .lamp-line{
+      position:absolute;
+      top:calc(50% - 7rem);left:50%;
+      transform:translateX(-50%);
+      height:1.5px; width:0;            /* animates to 30rem */
+      background:var(--gold2);
+      box-shadow:0 0 12px 2px var(--gold),0 0 40px 4px rgba(212,168,83,.4);
+      z-index:6;opacity:0;
+    }
+
+    /* Top fill to hide overflow */
+    .lamp-top-fill{
+      position:absolute;top:0;left:50%;
+      transform:translateX(-50%) translateY(-7rem);
+      width:100%;height:11rem;
+      background:var(--bg);z-index:4;
+    }
+
+    /* Lamp header text */
+    .lamp-text{
+      position:relative;z-index:10;
+      text-align:center;max-width:700px;
+      opacity:0;transform:translateY(60px);
+      padding-bottom:1rem;
+    }
+    .quality-hd{text-align:center;max-width:600px;margin:0 auto 5rem;}
+    .quality-hd .section-chip{justify-content:center;}
+    .quality-hd .section-chip::after{display:none;}
+    .quality-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);
+      gap:1.5rem;max-width:1160px;margin:0 auto;
+      perspective:1200px;
+    }
+    /* Apple glass card */
+    .qcard{
+      position:relative;border-radius:1.5rem;
+      padding:2px; /* outer shell */
+      background:rgba(255,255,255,.02);
+      border:1px solid rgba(74,143,212,.12);
+      cursor:none;
+      transform-style:preserve-3d;
+      will-change:transform;
+      transition:box-shadow .5s,border-color .4s;
+      opacity:0;transform:translateY(30px) rotateX(8deg);
+    }
+    .qcard:hover{
+      box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 60px rgba(74,143,212,.08);
+      border-color:rgba(74,143,212,.25);
+    }
+    .qcard-inner{
+      border-radius:calc(1.5rem - 2px);
+      padding:2.75rem 2.25rem;
+      background:var(--bg2);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+      position:relative;overflow:hidden;
+      height:100%;
+    }
+    /* Glass reflection strip */
+    .qcard-inner::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+      pointer-events:none;
+    }
+    .qcard-sheen{
+      position:absolute;inset:0;border-radius:inherit;
+      background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(74,143,212,.08) 0%,transparent 55%);
+      opacity:0;transition:opacity .3s;pointer-events:none;
+    }
+    .qcard:hover .qcard-sheen{opacity:1;}
+    .qcard-icon-wrap{
+      width:3.5rem;height:3.5rem;border-radius:1rem;
+      background:rgba(74,143,212,.08);
+      border:1px solid rgba(74,143,212,.18);
+      display:flex;align-items:center;justify-content:center;
+      margin-bottom:1.75rem;
+      position:relative;
+    }
+    /* Depth glow under icon */
+    .qcard-icon-wrap::after{
+      content:'';position:absolute;inset:-4px;border-radius:inherit;
+      background:rgba(74,143,212,.04);filter:blur(8px);z-index:-1;
+    }
+    .qcard-num{
+      position:absolute;top:2rem;right:2rem;
+      font-family:var(--fh);font-size:.65rem;font-weight:800;
+      letter-spacing:.1em;color:rgba(255,255,255,.08);
+    }
+    .qcard h3{font-family:var(--fh);font-size:1.15rem;font-weight:800;color:var(--text);letter-spacing:-.3px;margin-bottom:.875rem;line-height:1.2;}
+    .qcard p{font-size:.85rem;color:var(--muted);line-height:1.78;font-weight:300;}
+
+    /* WHATSAPP FLOAT */
+    .wa-float{
+      position:fixed;bottom:2rem;right:2rem;z-index:400;
+      background:#25d366;color:#fff;border:none;border-radius:999px;
+      padding:.875rem 1.5rem;display:flex;align-items:center;gap:.625rem;
+      font-family:var(--fb);font-size:.82rem;font-weight:700;cursor:none;
+      box-shadow:0 8px 32px rgba(37,211,102,.4);transition:all .3s;text-decoration:none;
+    }
+    .wa-float:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 16px 44px rgba(37,211,102,.5);}
+
+    /* FOOTER */
+    footer{background:#040810;padding:5rem 4rem 2.5rem;color:rgba(237,232,220,.4);}
+    .footer-grid{
+      display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;
+      padding-bottom:4rem;border-bottom:1px solid rgba(255,255,255,.04);
+      max-width:1200px;margin:0 auto;
+    }
+    .footer-brand{font-family:var(--fh);font-size:1.375rem;font-weight:900;color:var(--text);letter-spacing:-.5px;margin-bottom:.5rem;}
+    .footer-brand em{color:var(--gold);font-style:normal;}
+    .footer-tagline{font-size:.75rem;color:var(--blue);font-weight:600;margin-bottom:.875rem;letter-spacing:.06em;}
+    .footer-sub{font-size:.82rem;line-height:1.75;margin-bottom:1.75rem;font-weight:300;}
+    .footer-col h4{font-size:.65rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.2);margin-bottom:1.375rem;}
+    .footer-col ul{list-style:none;}
+    .footer-col ul li{margin-bottom:.8125rem;}
+    .footer-col ul li a{color:rgba(237,232,220,.4);text-decoration:none;font-size:.82rem;transition:color .2s;}
+    .footer-col ul li a:hover{color:rgba(237,232,220,.85);}
+    .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;max-width:1200px;margin:0 auto;font-size:.75rem;}
+    .footer-bottom a{color:rgba(255,255,255,.25);text-decoration:none;margin-left:1.5rem;transition:color .2s;}
+    .footer-bottom a:hover{color:rgba(255,255,255,.65);}
+
+    /* RESPONSIVE */
+    @media(max-width:1200px){
+      .prod-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:auto;}
+      .pc-milk{grid-column:span 2;}
+      .pc-lassi{grid-column:span 2;}
+    }
+    @media(max-width:1024px){
+      #products{padding:5.625rem 2rem 5rem;}
+      #story{padding:5.625rem 2rem;}
+      .story-grid{gap:3rem;}
+      #quality{padding:5.625rem 2rem;}
+      footer{padding:3.75rem 2rem 2rem;}
+    }
+    @media(max-width:768px){
+      body{cursor:auto;}
+      #cursor,#cursor-ring{display:none;}
+      nav{width:calc(100% - 1.5rem);}
+      .nav-links{display:none;}
+      .hero-product-wrap{width:min(90vw,400px);right:-10%;top:50%;}
+      .hero-content{padding:0 5vw;}
+      .stats-row{flex-wrap:wrap;}
+      .stat-col{border-right:none;border-bottom:1px solid var(--border);min-width:50%;}
+      .story-grid{grid-template-columns:1fr;}
+      .story-rhs{display:none;}
+      .quality-grid{grid-template-columns:1fr;}
+      .footer-grid{grid-template-columns:1fr 1fr;}
+      .prod-grid{grid-template-columns:1fr;grid-template-rows:auto;}
+      .pc-milk,.pc-lassi{grid-column:span 1;}
+      .wa-float span{display:none;}
+      .wa-float{padding:.875rem;border-radius:50%;}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
+    /* ── SCROLL GLOBE ABOUT ─────────────────────────────────────────────── */
+    @keyframes sgEarth{0%{background-position:0 0}100%{background-position:400px 0}}
+    @keyframes sgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+    @keyframes sgTwinkle{0%,100%{opacity:.1}50%{opacity:1}}
+    @keyframes sgFadeOut{0%{opacity:1;transform:translateX(0) scale(1)}70%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateX(.5rem) scale(.95)}}
+
+    #about{position:relative;background:var(--bg);}
+
+    .sg-section{
+      min-height:100vh;
+      display:flex;flex-direction:column;justify-content:center;
+      padding:7rem 8vw;
+      position:relative;z-index:20;
+    }
+    .sg-section.sg-center{align-items:center;text-align:center;}
+
+    .sg-content{max-width:580px;}
+    .sg-center .sg-content{max-width:680px;}
+
+    .sg-badge{
+      display:inline-flex;align-items:center;gap:.5rem;
+      padding:.3rem .9rem;border-radius:999px;
+      border:1px solid rgba(212,168,83,.3);background:rgba(212,168,83,.07);
+      font-family:var(--fb);font-size:.68rem;font-weight:600;
+      letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+      margin-bottom:1.5rem;
+    }
+    .sg-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:sgTwinkle 2s ease-in-out infinite;}
+
+    .sg-title{
+      font-family:var(--fh);
+      font-size:clamp(2.4rem,5.5vw,4.5rem);
+      font-weight:900;line-height:1.05;letter-spacing:-.02em;
+      margin-bottom:1.25rem;
+      background:linear-gradient(to right,var(--text),rgba(237,232,220,.8));
+      -webkit-background-clip:text;background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    .sg-subtitle{
+      font-family:var(--fh);
+      font-size:clamp(1.4rem,3vw,2.4rem);
+      font-weight:600;color:var(--muted);
+      letter-spacing:.08em;
+      display:block;margin-bottom:1.5rem;
+    }
+
+    .sg-desc{
+      font-family:var(--fb);font-size:1rem;line-height:1.8;
+      color:rgba(138,159,181,.85);
+      margin-bottom:2rem;
+    }
+
+    .sg-hints{display:flex;flex-wrap:wrap;gap:1.25rem;margin-top:1rem;}
+    .sg-hint{display:flex;align-items:center;gap:.5rem;font-family:var(--fb);font-size:.75rem;color:var(--muted2);}
+    .sg-hint-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);animation:sgTwinkle 2s ease-in-out infinite;}
+
+    .sg-features{display:grid;gap:.875rem;margin-bottom:2rem;}
+    .sg-feat{
+      padding:1.1rem 1.35rem;border-radius:.875rem;
+      border:1px solid rgba(74,143,212,.1);background:rgba(255,255,255,.025);
+      display:flex;align-items:flex-start;gap:.875rem;
+      transition:border-color .3s,background .3s,transform .3s;
+      backdrop-filter:blur(8px);
+    }
+    .sg-feat:hover{border-color:rgba(212,168,83,.2);background:rgba(212,168,83,.04);transform:translateY(-2px);}
+    .sg-feat-dot{width:6px;height:6px;border-radius:50%;background:rgba(212,168,83,.5);margin-top:.4rem;flex-shrink:0;transition:background .3s;}
+    .sg-feat:hover .sg-feat-dot{background:var(--gold);}
+    .sg-feat-title{font-family:var(--fb);font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:.2rem;}
+    .sg-feat-desc{font-family:var(--fb);font-size:.82rem;color:var(--muted);line-height:1.55;}
+
+    .sg-actions{display:flex;flex-wrap:wrap;gap:.875rem;margin-top:.5rem;}
+    .sg-center .sg-actions{justify-content:center;}
+    .sg-btn-p{
+      padding:.9rem 1.75rem;border-radius:.75rem;
+      background:var(--gold);color:#0a0f1e;
+      font-family:var(--fb);font-size:.875rem;font-weight:700;
+      cursor:none;border:none;transition:all .3s;
+      box-shadow:0 4px 20px rgba(212,168,83,.25);
+    }
+    .sg-btn-p:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 28px rgba(212,168,83,.4);}
+    .sg-btn-s{
+      padding:.9rem 1.75rem;border-radius:.75rem;
+      background:transparent;color:var(--text);
+      font-family:var(--fb);font-size:.875rem;font-weight:700;
+      cursor:none;border:1.5px solid rgba(255,255,255,.12);transition:all .3s;
+    }
+    .sg-btn-s:hover{border-color:rgba(212,168,83,.4);background:rgba(212,168,83,.06);transform:translateY(-2px);}
+
+    /* Fixed globe */
+    #sgGlobe{
+      position:fixed;top:0;left:0;
+      pointer-events:none;z-index:12;
+      will-change:transform;
+      transition:transform 1400ms cubic-bezier(0.23,1,0.32,1), opacity .6s ease;
+      opacity:0;
+    }
+    #sgGlobe .sg-globe-inner{
+      position:relative;
+      animation:sgFloat 6s ease-in-out infinite;
+    }
+    #sgGlobe .sg-globe-ball{
+      width:250px;height:250px;
+      border-radius:50%;overflow:hidden;
+      box-shadow:0 0 20px rgba(255,255,255,.2),-5px 0 8px #c3f4ff inset,15px 2px 25px #000 inset,-24px -2px 34px #c3f4ff99 inset,250px 0 44px #00000066 inset,150px 0 38px #000000aa inset;
+      background-image:url('https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/globe.jpeg');
+      background-size:cover;background-position:left;
+      animation:sgEarth 30s linear infinite;
+      position:relative;
+    }
+    #sgGlobe .sg-star{position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;}
+
+    /* Nav dots */
+    #sgNav{
+      position:fixed;right:2rem;top:50%;transform:translateY(-50%);
+      z-index:40;
+      display:flex;flex-direction:column;gap:1.5rem;
+      opacity:0;transition:opacity .5s ease;pointer-events:none;
+    }
+    #sgNav.sg-visible{opacity:1;pointer-events:auto;}
+    .sg-nav-row{position:relative;display:flex;align-items:center;justify-content:flex-end;}
+    .sg-nav-label{
+      position:absolute;right:1.6rem;
+      padding:.3rem .75rem;border-radius:.5rem;
+      background:rgba(8,13,23,.92);backdrop-filter:blur(12px);
+      border:1px solid rgba(212,168,83,.2);
+      font-family:var(--fb);font-size:.68rem;letter-spacing:.1em;
+      color:rgba(237,232,220,.8);white-space:nowrap;
+      pointer-events:none;
+    }
+    .sg-nav-label.sg-fade{animation:sgFadeOut 2.5s ease forwards;}
+    .sg-nav-label.sg-hidden{opacity:0;}
+    .sg-dot{
+      width:10px;height:10px;border-radius:50%;
+      border:2px solid rgba(212,168,83,.3);background:transparent;
+      cursor:none;transition:all .3s;position:relative;flex-shrink:0;
+    }
+    .sg-dot.sg-dot-active{
+      background:var(--gold);border-color:var(--gold);
+      box-shadow:0 0 10px rgba(212,168,83,.5);
+    }
+    .sg-dot.sg-dot-active::after{
+      content:'';position:absolute;inset:-4px;border-radius:50%;
+      border:1px solid rgba(212,168,83,.25);
+      animation:sgPing .9s ease-out infinite;
+    }
+    @keyframes sgPing{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.2);opacity:0}}
+
+    /* Progress bar */
+    #sgProgress{
+      position:fixed;top:0;left:0;width:100%;height:2px;
+      z-index:50;opacity:0;transition:opacity .5s ease;pointer-events:none;
+    }
+    #sgProgressFill{
+      height:100%;width:100%;
+      background:linear-gradient(90deg,var(--gold),var(--gold2),var(--blue));
+      transform:scaleX(0);transform-origin:left center;
+      transition:transform .15s ease-out;
+      box-shadow:0 0 6px rgba(212,168,83,.5);
+      will-change:transform;
+    }
+
+    @media(max-width:768px){
+      .sg-section{padding:5rem 6vw;}
+      #sgGlobe .sg-globe-ball{width:160px;height:160px;}
+      #sgNav{display:none;}
+      #sgProgress{display:none;}
+    }
+
+    /* ── LIQUID GLASS BUTTONS ──────────────────────────────────────────── */
+    .btn-hero-primary,.btn-hero-ghost,.nav-btn,.btn-outline,
+    .ag-btn-p,.ag-btn-s,.ab-btn-p,.ab-btn-s{
+      position:relative;overflow:hidden;
+      backdrop-filter:blur(10px) saturate(1.4);
+      -webkit-backdrop-filter:blur(10px) saturate(1.4);
+      transition:transform .25s cubic-bezier(0.1,.4,.2,1),box-shadow .25s,filter .2s !important;
+    }
+    /* Glass inset shimmer on every button */
+    .btn-hero-primary::before,.btn-hero-ghost::before,.nav-btn::before,.btn-outline::before,
+    .ag-btn-p::before,.ag-btn-s::before,.ab-btn-p::before,.ab-btn-s::before{
+      content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+      box-shadow:
+        inset 1px 1px 1px -0.5px rgba(255,255,255,.55),
+        inset -1px -1px 1px -0.5px rgba(255,255,255,.45),
+        inset 0 0 6px 4px rgba(255,255,255,.08),
+        inset 0 0 2px 1px rgba(255,255,255,.06),
+        inset 0 -1px 2px rgba(0,0,0,.25);
+    }
+    /* Liquid displacement svg filter applied to backdrop */
+    .btn-hero-primary,.btn-hero-ghost,.nav-btn,.btn-outline,
+    .ag-btn-p,.ag-btn-s,.ab-btn-p,.ab-btn-s{
+      backdrop-filter: url("#lgFilter") blur(8px) saturate(1.4);
+      -webkit-backdrop-filter: blur(8px) saturate(1.4);
+    }
+    /* Hover lift + brighten */
+    .btn-hero-primary:hover,.ag-btn-p:hover,.ab-btn-p:hover,.nav-btn:hover{
+      transform:translateY(-3px) scale(1.04) !important;
+      filter:brightness(1.12);
+      box-shadow:0 12px 30px rgba(212,168,83,.35) !important;
+    }
+    .btn-hero-ghost:hover,.ag-btn-s:hover,.ab-btn-s:hover,.btn-outline:hover{
+      transform:translateY(-2px) scale(1.02) !important;
+      filter:brightness(1.08);
+    }
+    /* Active press */
+    .btn-hero-primary:active,.btn-hero-ghost:active,.nav-btn:active,
+    .ag-btn-p:active,.ag-btn-s:active,.ab-btn-p:active,.ab-btn-s:active{
+      transform:scale(.97) !important;filter:brightness(.95);
+    }
+
+    /* ── GOOEY TEXT SECTIONS ──────────────────────────────────────────── */
+    .gt-wrap{
+      position:relative;height:90px;width:100%;
+      display:flex;align-items:center;justify-content:center;
+      margin-bottom:1rem;
+    }
+    .gt-inner{
+      filter:url(#gooeyThreshold);
+      display:flex;align-items:center;justify-content:center;
+      width:100%;height:100%;position:relative;
+    }
+    .gt-t1,.gt-t2{
+      position:absolute;display:inline-block;text-align:center;
+      font-family:var(--fh);font-weight:900;
+      color:var(--gold);letter-spacing:-.02em;white-space:nowrap;user-select:none;
+      font-size:clamp(2.5rem,6vw,4.5rem);
+    }
+
+    /* ── PARTICLE ABOUT ───────────────────────────────────────────────── */
+    @property --p{syntax:'<percentage>';inherits:false;initial-value:0%;}
+    @keyframes phPulse{0%{--p:0%;}50%{--p:300%;}100%{--p:300%;}}
+    @keyframes phSpotlight{
+      0%{transform:rotateZ(0deg) scale(1);filter:blur(15px) opacity(.5);}
+      20%{transform:rotateZ(-1deg) scale(1.2);filter:blur(16px) opacity(.6);}
+      40%{transform:rotateZ(2deg) scale(1.3);filter:blur(14px) opacity(.4);}
+      60%{transform:rotateZ(-2deg) scale(1.2);filter:blur(15px) opacity(.6);}
+      80%{transform:rotateZ(1deg) scale(1.1);filter:blur(13px) opacity(.4);}
+      100%{transform:rotateZ(0deg) scale(1);filter:blur(15px) opacity(.5);}
+    }
+    @keyframes phLoadrot{0%{transform:rotate(0deg) scale(0);}100%{transform:scale(1);}}
+    @keyframes phAccent{0%{opacity:0;transform:scale(0);}100%{opacity:1;transform:scale(1);}}
+
+    /* ── ABOUT MAP ─────────────────────────────────────────────────────── */
+    /* ab-* styles removed — replaced by sg-* ScrollGlobe */
+
+    @keyframes earthRotate{0%{background-position:0 0;}100%{background-position:400px 0;}}
+    @keyframes abGlobeFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+    @keyframes abTwinkle{0%,100%{opacity:.1;}50%{opacity:1;}}
+
+    .ab-globe-scene{
+      display:flex;align-items:center;justify-content:center;
+      width:100%;height:100%;position:relative;
+    }
+    .ab-globe-floater{
+      animation:abGlobeFloat 6s ease-in-out infinite;
+      position:relative;
+    }
+    .ab-globe{
+      width:420px;height:420px;border-radius:50%;overflow:hidden;
+      box-shadow:0 0 20px rgba(255,255,255,.2),-5px 0 8px #c3f4ff inset,15px 2px 25px #000 inset,-24px -2px 34px #c3f4ff99 inset,250px 0 44px #00000066 inset,150px 0 38px #000000aa inset;
+      background-image:url('https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/globe.jpeg');
+      background-size:cover;background-position:left;
+      animation:earthRotate 30s linear infinite;
+      position:relative;
+    }
+    .ab-star{position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;}
+    @media(max-width:900px){.ab-globe{width:260px;height:260px;}}
+
+    .ab-eyebrow{
+      display:inline-flex;align-items:center;gap:.5rem;
+      padding:.35rem .9rem;border-radius:999px;
+      border:1px solid rgba(212,168,83,.3);
+      background:rgba(212,168,83,.07);
+      font-family:var(--fb);font-size:.7rem;font-weight:600;
+      letter-spacing:.18em;text-transform:uppercase;color:var(--gold);
+      margin-bottom:1.5rem;width:fit-content;
+    }
+    .ab-eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:abPulse 2s ease-in-out infinite;}
+    @keyframes abPulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+    .ab-title{
+      font-family:var(--fh);font-size:clamp(2rem,4vw,3.6rem);
+      font-weight:900;line-height:1.05;letter-spacing:-.02em;
+      color:var(--text);margin-bottom:1.25rem;
+    }
+    .ab-title em{color:var(--gold);font-style:normal;display:block;}
+
+    .ab-desc{
+      font-family:var(--fb);font-size:.98rem;line-height:1.75;
+      color:var(--muted);margin-bottom:2rem;max-width:480px;
+    }
+
+    .ab-stats{display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;}
+    .ab-stat{
+      padding:.75rem 1.1rem;border-radius:.75rem;
+      border:1px solid rgba(74,143,212,.12);
+      background:rgba(255,255,255,.025);
+      flex:1;min-width:110px;text-align:center;
+    }
+    .ab-stat-n{
+      display:block;font-family:var(--fh);font-size:1.5rem;font-weight:900;
+      color:var(--gold);line-height:1;margin-bottom:.25rem;
+    }
+    .ab-stat-l{
+      display:block;font-family:var(--fb);font-size:.68rem;
+      letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);
+    }
+
+    .ab-actions{display:flex;flex-wrap:wrap;gap:.75rem;}
+    .ab-btn-p,.ab-btn-s{
+      padding:.8rem 1.5rem;border-radius:.75rem;
+      font-family:var(--fb);font-size:.82rem;font-weight:700;
+      cursor:none;transition:all .3s;border:none;
+    }
+    .ab-btn-p{background:var(--gold);color:#0a0f1e;box-shadow:0 4px 20px rgba(212,168,83,.25);}
+    .ab-btn-p:hover{background:var(--gold2);transform:translateY(-2px);}
+    .ab-btn-s{background:transparent;color:var(--text);border:1.5px solid rgba(255,255,255,.12);}
+    .ab-btn-s:hover{border-color:rgba(212,168,83,.4);background:rgba(212,168,83,.06);transform:translateY(-2px);}
+
+  </style>
+</head>
+<body>
+<!-- Global SVG filters -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <filter id="lgFilter" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="2" result="turbulence"/>
+      <feGaussianBlur in="turbulence" stdDeviation="2" result="blurNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurNoise" scale="55" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="3" result="finalBlur"/>
+      <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+    </filter>
+    <filter id="gooeyThreshold">
+      <feColorMatrix in="SourceGraphic" type="matrix"
+        values="1 0 0 0 0
+                0 1 0 0 0
+                0 0 1 0 0
+                0 0 0 255 -140"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-wordmark">Suvidha <em>Dairy</em></div>
+  <div class="loader-tag">Healthy bhi &nbsp;&middot;&nbsp; Tasty bhi &nbsp;&middot;&nbsp; Suvidha bhi</div>
+  <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+</div>
+
+<!-- WHATSAPP -->
+<a class="wa-float" href="https://wa.me/919876543210" target="_blank" rel="noopener">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.123 1.528 5.847L.057 23.804a.5.5 0 00.609.61l6.012-1.485A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.655-.52-5.17-1.426l-.369-.22-3.824.945.98-3.764-.243-.386A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+  </svg>
+  <span>Order on WhatsApp</span>
+</a>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#">
+      <img src="assets/logo.png" alt="Suvidha Dairy" class="nav-logo-img" onerror="this.style.display='none'">
+      <span class="nav-brand-name">Suvidha <em>Dairy</em></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#products">Products</a></li>
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#quality">Why Suvidha</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="nav-btn" href="https://wa.me/919876543210">Order Now</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- VIDEO BACKGROUND -->
+  <div class="hero-video-wrap" id="heroVideoWrap">
+    <div class="hero-vid-fallback" id="heroFallback"></div>
+    <video autoplay muted loop playsinline preload="auto" id="heroVideo">
+      <source src="assets/cow-milk-hero.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <!-- Spiral animation canvas -->
+  <canvas id="spiralCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:screen;opacity:0.85;"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-overlay-glow"></div>
+  <div class="hero-grain"></div>
+
+  <!-- Dotted wave surface -->
+  <canvas id="dottedCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0.55;"></canvas>
+
+  <!-- Floating particles -->
+  <div class="hero-particles" id="heroParticles"></div>
+
+  <!-- Hero text -->
+  <div class="hero-content" id="heroContent">
+    <div class="hero-eyebrow" id="heroEye">
+      <div class="hero-eyebrow-line"></div>
+      Est. 1998 &nbsp;&middot;&nbsp; Pure Cow Milk &nbsp;&middot;&nbsp; Farm Fresh
+    </div>
+    <div class="hero-title-wrap">
+      <h1 class="hero-title" id="heroTitle">
+        Healthy bhi...<br>Tasty bhi...<span class="accent">Suvidha bhi.</span>
+      </h1>
+    </div>
+    <p class="hero-tagline-sub" id="heroTagSub">Ek Brand &nbsp;&middot;&nbsp; Poori Dairy Ki Suvidha</p>
+    <p class="hero-body" id="heroBody">
+      From pure cow milk to ghee, paneer, dahi, lassi - everything your family needs, from one trusted source since 1998.
+    </p>
+    <div class="hero-ctas" id="heroCtas">
+      <a class="btn-hero-primary" href="https://wa.me/919876543210">
+        Order Now
+        <span class="arrow-box">&#8599;</span>
+      </a>
+      <a class="btn-hero-ghost" href="#products">Explore Products &rarr;</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint" id="scrollHint">
+    <div class="scroll-track"></div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-row">
+  <div class="stat-col" id="sc1">
+    <span class="stat-num-big" data-target="25" data-suffix="+">0</span>
+    <span class="stat-label-sm">Years of Trust</span>
+  </div>
+  <div class="stat-col" id="sc2">
+    <span class="stat-num-big" data-target="500" data-suffix="+">0</span>
+    <span class="stat-label-sm">Happy Families</span>
+  </div>
+  <div class="stat-col" id="sc3">
+    <span class="stat-num-big" data-target="10">0</span>
+    <span class="stat-label-sm">Products</span>
+  </div>
+  <div class="stat-col" id="sc4">
+    <span class="stat-num-big" data-target="100" data-suffix="%">0</span>
+    <span class="stat-label-sm">Natural &amp; Pure</span>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-bar" aria-hidden="true">
+  <div class="marquee-inner">
+    <div class="mq-item"><div class="mq-dot"></div> Pure Cow Milk</div>
+    <div class="mq-item"><div class="mq-dot"></div> Fresh Dahi</div>
+    <div class="mq-item"><div class="mq-dot"></div> Cow Ghee</div>
+    <div class="mq-item"><div class="mq-dot"></div> Suvidha Lassi</div>
+    <div class="mq-item"><div class="mq-dot"></div> Fresh Paneer</div>
+    <div class="mq-item"><div class="mq-dot"></div> GOOLZ &amp; COOLZ</div>
+    <div class="mq-item"><div class="mq-dot"></div> Chhach Buttermilk</div>
+    <div class="mq-item"><div class="mq-dot"></div> A2 Certified</div>
+    <div class="mq-item"><div class="mq-dot"></div> Pure Cow Milk</div>
+    <div class="mq-item"><div class="mq-dot"></div> Fresh Dahi</div>
+    <div class="mq-item"><div class="mq-dot"></div> Cow Ghee</div>
+    <div class="mq-item"><div class="mq-dot"></div> Suvidha Lassi</div>
+    <div class="mq-item"><div class="mq-dot"></div> Fresh Paneer</div>
+    <div class="mq-item"><div class="mq-dot"></div> GOOLZ &amp; COOLZ</div>
+    <div class="mq-item"><div class="mq-dot"></div> Chhach Buttermilk</div>
+    <div class="mq-item"><div class="mq-dot"></div> A2 Certified</div>
+  </div>
+</div>
+
+<!-- PRODUCTS — ScrollTiltedGrid -->
+<section id="products">
+  <div class="stg-header">
+    <div class="section-chip" style="justify-content:center;margin-bottom:1rem;">Poori Dairy Ki Suvidha</div>
+    <h2 class="prod-section-title">10 Products. <em>One Brand.</em></h2>
+    <p class="prod-section-sub">Pure, fresh, and natural — everything your family needs from one trusted source since 1998.</p>
+  </div>
+  <div class="stg-grid" id="stgGrid">
+    <div class="stg-tile" data-side="L">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/cow-milk.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Pure Cow Milk</div>
+    </div>
+    <div class="stg-tile" data-side="R">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/full-cream-milk.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Full Cream Milk</div>
+    </div>
+    <div class="stg-tile" data-side="L">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/ghee.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Pure Cow Ghee</div>
+    </div>
+    <div class="stg-tile" data-side="R">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/paneer.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Fresh Paneer</div>
+    </div>
+    <div class="stg-tile" data-side="L">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/dahi.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Fresh Dahi</div>
+    </div>
+    <div class="stg-tile" data-side="R">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/lassi.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Suvidha Lassi</div>
+    </div>
+    <div class="stg-tile" data-side="L">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/chhach.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Chhach Buttermilk</div>
+    </div>
+    <div class="stg-tile" data-side="R">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/toned-milk.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Toned Milk</div>
+    </div>
+    <div class="stg-tile" data-side="L">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/goolz.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">GOOLZ &amp; COOLZ</div>
+    </div>
+    <div class="stg-tile" data-side="R">
+      <div class="stg-tile-outer" style="perspective:900px;">
+        <div class="stg-tile-inner" style="background-image:url('assets/products/skimmed-milk.png');background-color:#0C1828;"></div>
+      </div>
+      <div class="stg-tile-label">Skimmed Milk</div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story" style="position:relative;overflow:hidden;">
+  <canvas id="storyParticleCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.7;"></canvas>
+  <div class="story-grid" style="position:relative;z-index:2;">
+    <div class="story-lhs" id="storyLhs">
+      <div class="section-chip">Our Story</div>
+      <h2 class="section-title">Since 1998.<br><em>Still fresh.</em></h2>
+      <div class="story-sparkle-line"></div>
+      <p class="story-tagline">Ek Brand &nbsp;&middot;&nbsp; Poori Dairy Ki Suvidha</p>
+      <p class="story-body">What started as a small dairy in the heart of Rajasthan has grown into a brand trusted by hundreds of families. We never took shortcuts — same cows, same fields, same care. That's the Suvidha promise.</p>
+      <p class="story-body">From pure cow milk to ghee, paneer, dahi, lassi — every product is made the way nature intended. No additives, no compromise.</p>
+      <a class="btn-outline" href="https://wa.me/919876543210">Order on WhatsApp</a>
+      <div class="story-stats-3d">
+        <div class="stat-chip">
+          <span class="stat-chip-n">25<em>+</em></span>
+          <span class="stat-chip-l">Years</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip-n">500<em>+</em></span>
+          <span class="stat-chip-l">Families</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-chip-n">10</span>
+          <span class="stat-chip-l">Products</span>
+        </div>
+      </div>
+    </div>
+    <div class="story-rhs">
+      <div class="story-3d-stack" id="story3dStack">
+        <div class="story-card-back"></div>
+        <div class="story-card-mid"></div>
+        <div class="story-card-front">
+          <div class="story-img-inner"></div>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:3rem;">
+            <div style="width:5rem;height:5rem;border-radius:50%;background:rgba(212,168,83,.12);border:1px solid rgba(212,168,83,.25);display:flex;align-items:center;justify-content:center;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(212,168,83,0.8)" stroke-width="1.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-family:var(--fh);font-size:1.1rem;font-weight:800;color:var(--text);margin-bottom:.5rem;">Farm to Your Home</div>
+              <div style="font-size:.82rem;color:var(--muted);line-height:1.6;">Collected fresh every morning.<br>Delivered before breakfast.</div>
+            </div>
+            <div style="display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;">
+              <span style="padding:.35rem .875rem;background:rgba(74,143,212,.1);border:1px solid rgba(74,143,212,.2);border-radius:999px;font-size:.68rem;color:var(--blue);font-weight:600;letter-spacing:.1em;text-transform:uppercase;">A2 Certified</span>
+              <span style="padding:.35rem .875rem;background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.2);border-radius:999px;font-size:.68rem;color:var(--gold);font-weight:600;letter-spacing:.1em;text-transform:uppercase;">Farm Fresh</span>
+              <span style="padding:.35rem .875rem;background:rgba(74,143,212,.1);border:1px solid rgba(74,143,212,.2);border-radius:999px;font-size:.68rem;color:var(--blue);font-weight:600;letter-spacing:.1em;text-transform:uppercase;">No Additives</span>
+            </div>
+          </div>
+        </div>
+        <div class="story-tag">
+          <div class="story-tag-n">1998</div>
+          <p>Est. Rajasthan</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT — ScrollGlobe -->
+<section id="about">
+  <!-- Section 1: left aligned -->
+  <div class="sg-section">
+    <div class="sg-content">
+      <div class="sg-badge"><span class="sg-badge-dot"></span>About Suvidha</div>
+      <h2 class="sg-title">Pure milk.<br>Real trust.</h2>
+      <span class="sg-subtitle">Since 1998.</span>
+      <p class="sg-desc">Suvidha Dairy was born from one simple belief — families deserve honest food. No processing, no mixing, no shortcuts. Just pure cow milk and dairy products the way they were meant to be.</p>
+      <div class="sg-hints">
+        <div class="sg-hint"><span class="sg-hint-dot"></span> A2 Certified Milk</div>
+        <div class="sg-hint"><span class="sg-hint-dot"></span> Zero Additives</div>
+        <div class="sg-hint"><span class="sg-hint-dot"></span> Daily Fresh Delivery</div>
+      </div>
+    </div>
+  </div>
+  <!-- Section 2: center aligned -->
+  <div class="sg-section sg-center">
+    <div class="sg-content">
+      <div class="sg-badge"><span class="sg-badge-dot"></span>Our Promise</div>
+      <h2 class="sg-title">Healthy bhi.<br>Tasty bhi.</h2>
+      <p class="sg-desc">We believe good dairy should taste the way it did growing up — rich, creamy, real. Every litre of Suvidha milk is collected from our own carefully maintained cows, tested for quality, and delivered straight to your doorstep.</p>
+      <div class="sg-actions">
+        <a class="sg-btn-p" href="https://wa.me/919876543210">Order Now</a>
+        <a class="sg-btn-s" href="#products">See Products</a>
+      </div>
+    </div>
+  </div>
+  <!-- Section 3: left aligned with features -->
+  <div class="sg-section">
+    <div class="sg-content">
+      <div class="sg-badge"><span class="sg-badge-dot"></span>Why Different</div>
+      <h2 class="sg-title">The Suvidha<br>difference.</h2>
+      <div class="sg-features">
+        <div class="sg-feat">
+          <span class="sg-feat-dot"></span>
+          <div>
+            <div class="sg-feat-title">Own Cow Farms</div>
+            <div class="sg-feat-desc">We raise our own cows — no outsourced milk, full traceability from farm to your home.</div>
+          </div>
+        </div>
+        <div class="sg-feat">
+          <span class="sg-feat-dot"></span>
+          <div>
+            <div class="sg-feat-title">Daily Fresh Collection</div>
+            <div class="sg-feat-desc">Milk collected every morning and delivered within hours — as fresh as it gets.</div>
+          </div>
+        </div>
+        <div class="sg-feat">
+          <span class="sg-feat-dot"></span>
+          <div>
+            <div class="sg-feat-title">Zero Processing</div>
+            <div class="sg-feat-desc">No homogenisation, no added preservatives. Pure and natural as nature intended.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Section 4: center aligned -->
+  <div class="sg-section sg-center">
+    <div class="sg-content">
+      <div class="sg-badge"><span class="sg-badge-dot"></span>10 Products</div>
+      <h2 class="sg-title">Everything<br>your family needs.</h2>
+      <p class="sg-desc">Milk, Ghee, Paneer, Dahi, Lassi, Chhach, GOOLZ &amp; COOLZ — one brand, complete dairy, delivered daily.</p>
+      <div class="sg-actions">
+        <a class="sg-btn-p" href="#products">Explore Products</a>
+        <a class="sg-btn-s" href="#contact">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- WHY SUVIDHA — GooeyText Morphing -->
+<section id="quality" style="position:relative;background:var(--bg);padding:7rem 6vw;display:flex;flex-direction:column;align-items:center;">
+  <!-- Lamp effect container -->
+  <div class="lamp-container" id="lampContainer">
+    <div class="lamp-bg"></div>
+    <div class="lamp-beam-left" id="lampLeft">
+      <div class="lamp-mask-bottom"></div>
+      <div class="lamp-mask-side"></div>
+    </div>
+    <div class="lamp-beam-right" id="lampRight">
+      <div class="lamp-mask-bottom"></div>
+      <div class="lamp-mask-side"></div>
+    </div>
+    <div class="lamp-haze"></div>
+    <div class="lamp-orb" id="lampOrb"></div>
+    <div class="lamp-line" id="lampLine"></div>
+    <div class="lamp-top-fill"></div>
+    <div class="lamp-text" id="lampText">
+      <div class="section-chip" style="justify-content:center;margin-bottom:1rem;">Why Suvidha</div>
+      <h2 class="section-title" style="font-size:clamp(2.5rem,5vw,4rem);text-align:center;">Quality you can<br><em>taste the difference.</em></h2>
+    </div>
+  </div>
+
+  <!-- Gooey morphing text -->
+  <div style="margin-bottom:4rem;text-align:center;">
+    <div class="gt-wrap">
+      <div class="gt-inner">
+        <span class="gt-t1" id="gtText1">Pure</span>
+        <span class="gt-t2" id="gtText2">Fresh</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quality cards -->
+  <div class="quality-grid" style="width:100%;max-width:1160px;">
+    <div class="qcard">
+      <div class="qcard-inner">
+        <div class="qcard-sheen"></div>
+        <div class="qcard-num">01</div>
+        <div class="qcard-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(74,143,212,0.8)" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <h3>A2 Certified Milk</h3>
+        <p>Our cows produce A2 beta-casein protein milk — proven to be easier to digest and more nutritious than regular milk. Certified and tested.</p>
+      </div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-inner">
+        <div class="qcard-sheen"></div>
+        <div class="qcard-num">02</div>
+        <div class="qcard-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(74,143,212,0.8)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <h3>Daily Fresh Delivery</h3>
+        <p>Milk collected every morning, processed minimally, and at your doorstep before breakfast. No cold storage, no days-old milk — just today's fresh.</p>
+      </div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-inner">
+        <div class="qcard-sheen"></div>
+        <div class="qcard-num">03</div>
+        <div class="qcard-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(74,143,212,0.8)" stroke-width="1.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3>Zero Additives</h3>
+        <p>No preservatives, no homogenisation, no added flavours. What you get is exactly what the cow gives — nothing more, nothing less.</p>
+      </div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-inner">
+        <div class="qcard-sheen"></div>
+        <div class="qcard-num">04</div>
+        <div class="qcard-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(74,143,212,0.8)" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        </div>
+        <h3>Own Cow Farms</h3>
+        <p>We don't buy milk from outside — we raise our own cows on natural grass and fodder. Full traceability, full accountability.</p>
+      </div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-inner">
+        <div class="qcard-sheen"></div>
+        <div class="qcard-num">05</div>
+        <div class="qcard-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(74,143,212,0.8)" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <h3>25+ Years Trusted</h3>
+        <p>Five hundred families. Twenty-five years. One brand. Suvidha has been the dairy of choice across Rajasthan because we never compromise on quality.</p>
+      </div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-inner">
+        <div class="qcard-sheen"></div>
+        <div class="qcard-num">06</div>
+        <div class="qcard-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(74,143,212,0.8)" stroke-width="1.5"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16,8 20,8 23,11 23,16 16,16 16,8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </div>
+        <h3>Home Delivery</h3>
+        <p>Subscribe for daily delivery or order as needed. We cover your area — just WhatsApp us and we'll sort the rest. No app needed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER TODAY — BackgroundPaths -->
+<section id="milk-cta" style="position:relative;min-height:100vh;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;border-top:1px solid var(--border);">
+  <!-- Two FloatingPaths layers: position=1 and position=-1 -->
+  <div style="position:absolute;inset:0;pointer-events:none;" aria-hidden="true">
+    <svg id="bpSvg1" viewBox="0 0 696 316" fill="none" style="width:100%;height:100%;position:absolute;inset:0;"></svg>
+    <svg id="bpSvg2" viewBox="0 0 696 316" fill="none" style="width:100%;height:100%;position:absolute;inset:0;"></svg>
+  </div>
+
+  <!-- Content -->
+  <div style="position:relative;z-index:10;text-align:center;padding:6rem 4vw;max-width:760px;">
+    <div class="section-chip" style="justify-content:center;margin-bottom:1.75rem;" id="bpChip" data-animate="0">Order Today</div>
+
+    <!-- Letter-by-letter heading (BackgroundPaths style) -->
+    <h2 id="bpHeading" style="font-family:var(--fh);font-size:clamp(2.8rem,6vw,5rem);font-weight:900;line-height:1.0;letter-spacing:-2px;margin-bottom:1.5rem;overflow:hidden;"></h2>
+
+    <p id="bpBody" style="font-size:1rem;color:var(--muted);line-height:1.8;margin-bottom:2.5rem;max-width:500px;margin-left:auto;margin-right:auto;opacity:0;transform:translateY(20px);">
+      Subscribe for daily delivery or order one-time. Pure cow milk, ghee, paneer, dahi — direct from our farm to your family.
+    </p>
+
+    <!-- Glassmorphic button wrapper (BackgroundPaths button style) -->
+    <div id="bpBtnWrap" style="display:inline-block;opacity:0;transform:translateY(20px);">
+      <div style="background:linear-gradient(to bottom,rgba(255,255,255,.08),rgba(0,0,0,.08));padding:1px;border-radius:1.15rem;backdrop-filter:blur(12px);box-shadow:0 8px 40px rgba(0,0,0,.4);display:flex;gap:1rem;flex-wrap:wrap;padding:1px;">
+        <a class="btn-hero-primary" href="https://wa.me/919876543210" style="border-radius:1rem;padding:1rem 2rem;">
+          Order on WhatsApp
+          <span class="arrow-box">&#8599;</span>
+        </a>
+        <a class="btn-hero-ghost" href="#products" style="border-radius:1rem;padding:1rem 1.75rem;">See Products &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Suvidha <em>Dairy</em></div>
+      <div class="footer-tagline">Healthy bhi... Tasty bhi... Suvidha bhi.</div>
+      <p class="footer-sub">Ek brand, poori dairy ki suvidha. Pure cow milk, farm-fresh dairy, delivered to your home since 1998.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <ul>
+        <li><a href="#">Pure Cow Milk</a></li>
+        <li><a href="#">Full Cream Milk</a></li>
+        <li><a href="#">Toned Milk</a></li>
+        <li><a href="#">Cow Ghee</a></li>
+        <li><a href="#">Fresh Paneer</a></li>
+        <li><a href="#">GOOLZ &amp; COOLZ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>More</h4>
+      <ul>
+        <li><a href="#">Fresh Dahi</a></li>
+        <li><a href="#">Chhach</a></li>
+        <li><a href="#">Lassi</a></li>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Quality Promise</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#">hello@suvidhadairy.in</a></li>
+        <li><a href="#">+91 98765 43210</a></li>
+        <li><a href="#">Order on WhatsApp</a></li>
+        <li><a href="#">Find a Store</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Suvidha Dairy. All rights reserved.</span>
+    <div>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ══════════════════════════════════════════════════
+// SPIRAL ANIMATION — vanilla JS port of spiral-animation.tsx
+// ══════════════════════════════════════════════════
+(function() {
+class Vec2{constructor(x,y){this.x=x;this.y=y;}}
+class Vec3{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}}
+function rnd(a,b){return a+Math.random()*(b-a);}
+
+class SpiralStar{
+  constructor(cZ,tD){
+    this.angle=Math.random()*Math.PI*2;
+    this.distance=30*Math.random()+15;
+    this.rotDir=Math.random()>0.5?1:-1;
+    this.expansion=1.2+Math.random()*0.8;
+    this.finalScale=0.7+Math.random()*0.6;
+    this.dx=this.distance*Math.cos(this.angle);
+    this.dy=this.distance*Math.sin(this.angle);
+    this.spiralLoc=(1-Math.pow(1-Math.random(),3.0))/1.3;
+    this.z=rnd(0.5*cZ,tD+cZ);
+    const l=(s,e,t)=>s*(1-t)+e*t;
+    this.z=l(this.z,tD/2,0.3*this.spiralLoc);
+    this.swf=Math.pow(Math.random(),2.0);
+  }
+  render(p,c){
+    const sp=c.spiralPath(this.spiralLoc),q=p-this.spiralLoc;
+    if(q<=0)return;
+    const dp=c.constrain(4*q,0,1);
+    const linE=dp,elE=c.easeOutElastic(dp),pwE=Math.pow(dp,2);
+    let ease;
+    if(dp<0.3)ease=c.lerp(linE,pwE,dp/0.3);
+    else if(dp<0.7){const t=(dp-0.3)/0.4;ease=c.lerp(pwE,elE,t);}
+    else ease=elE;
+    let sx,sy;
+    if(dp<0.3){sx=c.lerp(sp.x,sp.x+this.dx*0.3,ease/0.3);sy=c.lerp(sp.y,sp.y+this.dy*0.3,ease/0.3);}
+    else if(dp<0.7){
+      const mp=(dp-0.3)/0.4,cs=Math.sin(mp*Math.PI)*this.rotDir*1.5;
+      const bx=sp.x+this.dx*0.3,by=sp.y+this.dy*0.3,tx=sp.x+this.dx*0.7,ty=sp.y+this.dy*0.7;
+      sx=c.lerp(bx,tx,mp)+(-this.dy*0.4*cs)*mp;sy=c.lerp(by,ty,mp)+(this.dx*0.4*cs)*mp;
+    } else {
+      const fp=(dp-0.7)/0.3,bx=sp.x+this.dx*0.7,by=sp.y+this.dy*0.7;
+      const td=this.distance*this.expansion*1.5,sa=this.angle+1.2*this.rotDir*fp*Math.PI;
+      sx=c.lerp(bx,sp.x+td*Math.cos(sa),fp);sy=c.lerp(by,sp.y+td*Math.sin(sa),fp);
+    }
+    const vx=(this.z-c.cameraZ)*sx/c.viewZoom,vy=(this.z-c.cameraZ)*sy/c.viewZoom;
+    const sm=dp<0.6?1+dp*0.2:(()=>{const t=(dp-0.6)/0.4;return 1.2*(1-t)+this.finalScale*t;})();
+    c.showProjectedDot(new Vec3(vx,vy,this.z),8.5*this.swf*sm);
+  }
+}
+
+class SpiralCtrl{
+  constructor(canvas,ctx,dpr,size){
+    this.canvas=canvas;this.ctx=ctx;this.dpr=dpr;this.size=size;
+    this.time=0;this.stars=[];
+    this.cameraZ=-400;this.travelDist=3400;
+    this.startDotY=28;this.viewZoom=100;this.changeT=0.32;this.trailLen=80;
+    const orig=Math.random;let seed=1234;
+    Math.random=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+    for(let i=0;i<5000;i++)this.stars.push(new SpiralStar(this.cameraZ,this.travelDist));
+    Math.random=orig;
+    this._tl=gsap.timeline({repeat:-1});
+    this._tl.to(this,{time:1,duration:15,repeat:-1,ease:'none',onUpdate:()=>this.render()});
+  }
+  ease(p,g){return p<0.5?0.5*Math.pow(2*p,g):1-0.5*Math.pow(2*(1-p),g);}
+  easeOutElastic(x){
+    if(x<=0)return 0;if(x>=1)return 1;
+    const c4=(2*Math.PI)/4.5;
+    return Math.pow(2,-8*x)*Math.sin((x*8-0.75)*c4)+1;
+  }
+  map(v,a1,b1,a2,b2){return a2+(b2-a2)*((v-a1)/(b1-a1));}
+  constrain(v,mn,mx){return Math.min(Math.max(v,mn),mx);}
+  lerp(a,b,t){return a*(1-t)+b*t;}
+  spiralPath(p){
+    p=this.constrain(1.2*p,0,1);p=this.ease(p,1.8);
+    const th=2*Math.PI*6*Math.sqrt(p),r=170*Math.sqrt(p);
+    return new Vec2(r*Math.cos(th),r*Math.sin(th)+this.startDotY);
+  }
+  rotate(v1,v2,p,ori){
+    const mx=(v1.x+v2.x)/2,my=(v1.y+v2.y)/2,dx=v1.x-mx,dy=v1.y-my;
+    const ang=Math.atan2(dy,dx),o=ori?-1:1,r=Math.sqrt(dx*dx+dy*dy);
+    const b=Math.sin(p*Math.PI)*0.05*(1-p);
+    return new Vec2(mx+r*(1+b)*Math.cos(ang+o*Math.PI*this.easeOutElastic(p)),my+r*(1+b)*Math.sin(ang+o*Math.PI*this.easeOutElastic(p)));
+  }
+  showProjectedDot(pos,sf){
+    const t2=this.constrain(this.map(this.time,this.changeT,1,0,1),0,1);
+    const cz=this.cameraZ+this.ease(Math.pow(t2,1.2),1.8)*this.travelDist;
+    if(pos.z>cz){
+      const d=pos.z-cz,x=this.viewZoom*pos.x/d,y=this.viewZoom*pos.y/d,sw=400*sf/d;
+      this.ctx.lineWidth=sw;this.ctx.beginPath();this.ctx.arc(x,y,0.5,0,Math.PI*2);this.ctx.fill();
+    }
+  }
+  render(){
+    const ctx=this.ctx;
+    ctx.clearRect(0,0,this.size,this.size); // transparent — video shows through
+    ctx.save();ctx.translate(this.size/2,this.size/2);
+    const t1=this.constrain(this.map(this.time,0,this.changeT+0.25,0,1),0,1);
+    const t2=this.constrain(this.map(this.time,this.changeT,1,0,1),0,1);
+    ctx.rotate(-Math.PI*this.ease(t2,2.7));
+    // trail — champagne gold
+    for(let i=0;i<this.trailLen;i++){
+      const f=this.map(i,0,this.trailLen,1.1,0.1);
+      const sw=(1.3*(1-t1)+3.0*Math.sin(Math.PI*t1))*f;
+      ctx.fillStyle='rgba(212,168,83,0.88)';ctx.lineWidth=sw;
+      const pt=this.spiralPath(t1-0.00015*i);
+      const rot=this.rotate(pt,new Vec2(pt.x+5,pt.y+5),Math.sin(this.time*Math.PI*2)*0.5+0.5,i%2===0);
+      ctx.beginPath();ctx.arc(rot.x,rot.y,sw/2,0,Math.PI*2);ctx.fill();
+    }
+    // stars — cream white
+    ctx.fillStyle='rgba(255,252,245,0.85)';
+    for(const s of this.stars)s.render(t1,this);
+    // start dot
+    if(this.time>this.changeT){
+      const dy=this.cameraZ*this.startDotY/this.viewZoom;
+      this.showProjectedDot(new Vec3(0,dy,this.travelDist),2.5);
+    }
+    ctx.restore();
+  }
+  destroy(){this._tl.kill();}
+}
+
+const sc=document.getElementById('spiralCanvas');
+if(sc){
+  const sCtx=sc.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  function initSpiral(){
+    const W=window.innerWidth,H=window.innerHeight,size=Math.max(W,H);
+    sc.width=size*dpr;sc.height=size*dpr;
+    sc.style.width=W+'px';sc.style.height=H+'px';
+    sCtx.setTransform(1,0,0,1,0,0);sCtx.scale(dpr,dpr);
+    if(window._sc)window._sc.destroy();
+    window._sc=new SpiralCtrl(sc,sCtx,dpr,size);
+  }
+  initSpiral();
+  window.addEventListener('resize',()=>initSpiral());
+}
+})();
+// ══════════════════════════════════════════════════
+
+// CURSOR
+const cur = document.getElementById('cursor');
+const curR = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animCur(){
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  rx+=(mx-rx)*.1;ry+=(my-ry)*.1;
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(animCur);
+})();
+document.querySelectorAll('a,button,.pcard').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
+});
+
+// DOTTED SURFACE — Three.js sine wave grid with cursor attraction
+(function initDottedSurface(){
+  const canvas=document.getElementById('dottedCanvas');
+  if(!canvas||typeof THREE==='undefined')return;
+
+  const SEPARATION=120,AMOUNTX=50,AMOUNTY=70;
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,1,10000);
+  camera.position.set(0,355,1220);
+
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setClearColor(0x000000,0);
+
+  const positions=[],colors=[];
+  for(let ix=0;ix<AMOUNTX;ix++){
+    for(let iy=0;iy<AMOUNTY;iy++){
+      positions.push(ix*SEPARATION-(AMOUNTX*SEPARATION)/2,0,iy*SEPARATION-(AMOUNTY*SEPARATION)/2);
+      // gold: 212,168,83 normalized
+      colors.push(212/255,168/255,83/255);
+    }
+  }
+
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+
+  const mat=new THREE.PointsMaterial({size:5,vertexColors:true,transparent:true,opacity:0.7,sizeAttenuation:true});
+  scene.add(new THREE.Points(geo,mat));
+
+  let count=0;
+  // cursor in grid-index space (0..AMOUNTX, 0..AMOUNTY)
+  let mouseIX=AMOUNTX/2,mouseIY=AMOUNTY/2,onHero=false;
+  const hero=document.getElementById('hero');
+  hero.addEventListener('mousemove',e=>{
+    const r=hero.getBoundingClientRect();
+    mouseIX=(e.clientX-r.left)/r.width*AMOUNTX;
+    mouseIY=(e.clientY-r.top)/r.height*AMOUNTY;
+    onHero=true;
+  });
+  hero.addEventListener('mouseleave',()=>{onHero=false;});
+
+  const pos=geo.attributes.position;
+  const arr=pos.array;
+  (function animate(){
+    requestAnimationFrame(animate);
+    let i=0;
+    for(let ix=0;ix<AMOUNTX;ix++){
+      for(let iy=0;iy<AMOUNTY;iy++){
+        const idx=i*3;
+        // base sine wave
+        let y=Math.sin((ix+count)*0.3)*50+Math.sin((iy+count)*0.5)*50;
+        // cursor attraction — dots near cursor pulled upward
+        if(onHero){
+          const dx=ix-mouseIX,dz=iy-mouseIY;
+          const dist=Math.sqrt(dx*dx+dz*dz);
+          const R=8;
+          if(dist<R){const f=1-dist/R;y+=f*f*220;}
+        }
+        arr[idx+1]=y;
+        i++;
+      }
+    }
+    pos.needsUpdate=true;
+    renderer.render(scene,camera);
+    count+=0.08;
+  })();
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+})();
+
+// VIDEO — always show fallback as bg, video plays on top
+const vid=document.getElementById('heroVideo');
+const fb=document.getElementById('heroFallback');
+fb.style.display='block'; // fallback always visible underneath
+vid.play().catch(()=>{});
+vid.addEventListener('error',()=>{vid.style.opacity='0';});
+// If video stalls for 4s, fade out video to show fallback
+setTimeout(()=>{
+  if(vid.readyState<2){
+    gsap.to(vid,{opacity:0,duration:.5});
+  }
+},4000);
+
+// LOADER
+const lFill=document.getElementById('loaderFill');
+const loader=document.getElementById('loader');
+const lWm=document.querySelector('.loader-wordmark');
+const lTag=document.querySelector('.loader-tag');
+gsap.to(lWm,{opacity:1,duration:.6,ease:'power3.out',delay:.2});
+gsap.to(lTag,{opacity:1,duration:.5,ease:'power3.out',delay:.5});
+gsap.to(lFill,{
+  width:'100%',duration:1.5,ease:'power2.inOut',delay:.3,
+  onComplete:()=>{
+    gsap.to(loader,{
+      yPercent:-100,duration:.9,ease:'power3.inOut',delay:.2,
+      onComplete:()=>{loader.style.display='none';startPage();}
+    });
+  }
+});
+
+function startPage(){
+  // Nav
+  gsap.to('#mainNav',{opacity:1,duration:.7,ease:'power3.out'});
+  // Hero eyebrow
+  gsap.to('#heroEye',{opacity:1,y:0,duration:.8,ease:'power3.out',delay:.1});
+  // Hero title slide up
+  gsap.to('#heroTitle',{y:'0%',duration:1.1,ease:'power4.out',delay:.2});
+  // Sub elements
+  gsap.to('#heroTagSub',{opacity:1,y:0,duration:.7,ease:'power3.out',delay:.6});
+  gsap.to('#heroBody',{opacity:1,y:0,duration:.7,ease:'power3.out',delay:.75});
+  gsap.to('#heroCtas',{opacity:1,y:0,duration:.7,ease:'power3.out',delay:.9});
+  gsap.to('#scrollHint',{opacity:1,duration:1,delay:1.2});
+}
+
+// FLOATING PARTICLES
+const pc=document.getElementById('heroParticles');
+for(let i=0;i<16;i++){
+  const p=document.createElement('div');p.className='hparticle';
+  const s=Math.random()*70+15;
+  p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;top:${Math.random()*100}%;opacity:${Math.random()*.06+.02};`;
+  pc.appendChild(p);
+  gsap.to(p,{y:-(Math.random()*90+40),x:(Math.random()-.5)*50,duration:Math.random()*8+5,repeat:-1,yoyo:true,ease:'sine.inOut',delay:-Math.random()*8});
+}
+
+// HERO PARALLAX
+gsap.to('#heroContent',{y:60,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+
+// HERO 3D TILT
+const hero=document.getElementById('hero');
+hero.addEventListener('mousemove',e=>{
+  const rx2=(e.clientX/window.innerWidth-.5)*2;
+  const ry2=(e.clientY/window.innerHeight-.5)*2;
+  gsap.to('#heroProductStage',{rotateY:rx2*6,rotateX:-ry2*4,duration:.7,ease:'power2.out',overwrite:true});
+});
+hero.addEventListener('mouseleave',()=>{
+  gsap.to('#heroProductStage',{rotateY:0,rotateX:0,duration:1,ease:'back.out(1.5)',overwrite:true});
+});
+
+// NAV SCROLL
+ScrollTrigger.create({
+  start:'top -60',
+  onEnter:()=>document.getElementById('mainNav').querySelector('.nav-inner').style.background='rgba(8,13,23,0.9)',
+  onLeaveBack:()=>document.getElementById('mainNav').querySelector('.nav-inner').style.background='rgba(8,13,23,0.65)'
+});
+
+// STATS COUNTERS
+document.querySelectorAll('.stat-col').forEach((col,i)=>{
+  gsap.to(col,{opacity:1,y:0,duration:.7,delay:i*.08,ease:'power3.out',scrollTrigger:{trigger:col,start:'top 88%',once:true}});
+  const num=col.querySelector('.stat-num-big');
+  const target=parseFloat(num.dataset.target);
+  const suffix=num.dataset.suffix||'';
+  ScrollTrigger.create({
+    trigger:col,start:'top 88%',once:true,
+    onEnter:()=>{
+      gsap.to({val:0},{
+        val:target,duration:1.8,ease:'power2.out',
+        onUpdate:function(){num.textContent=Math.round(this.targets()[0].val)+suffix;}
+      });
+    }
+  });
+});
+
+// SCROLL TILTED GRID — products
+(function initSTG(){
+  const grid=document.getElementById('stgGrid');
+  if(!grid)return;
+  const tiles=[...grid.querySelectorAll('.stg-tile')];
+  tiles.forEach((tile,i)=>{
+    const side=tile.dataset.side==='R'?1:-1;
+    const inner=tile.querySelector('.stg-tile-inner');
+    gsap.fromTo(tile,
+      {opacity:0,x:side*60,rotateY:side*12},
+      {opacity:1,x:0,rotateY:0,duration:1,ease:'power3.out',
+       scrollTrigger:{trigger:tile,start:'top 85%',once:true},delay:i%2*0.12}
+    );
+    tile.addEventListener('mousemove',e=>{
+      const r=tile.getBoundingClientRect();
+      const rx=((e.clientY-r.top)/r.height-.5)*14;
+      const ry=((e.clientX-r.left)/r.width-.5)*-14;
+      gsap.to(tile.querySelector('.stg-tile-outer'),{rotateX:rx,rotateY:ry,duration:.4,ease:'power2.out'});
+      if(inner) gsap.to(inner,{x:(e.clientX-r.left-r.width/2)*.06,y:(e.clientY-r.top-r.height/2)*.06,duration:.5});
+    });
+    tile.addEventListener('mouseleave',()=>{
+      gsap.to(tile.querySelector('.stg-tile-outer'),{rotateX:0,rotateY:0,duration:.8,ease:'back.out(1.5)'});
+      if(inner) gsap.to(inner,{x:0,y:0,duration:.6});
+    });
+  });
+})();
+
+// SECTION TITLES
+document.querySelectorAll('.section-title,.prod-section-title,.sg-title,.ab-title').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,y:30},{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 85%',once:true}});
+});
+
+// STORY — AetherFlow particle canvas (ported from React component, Suvidha palette)
+(function initStoryParticles(){
+  const canvas = document.getElementById('storyParticleCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let rafId;
+  const mouse = { x: null, y: null, radius: 180 };
+
+  class Particle {
+    constructor(x, y, dx, dy, size) {
+      this.x = x; this.y = y;
+      this.dx = dx; this.dy = dy;
+      this.size = size;
+      // Suvidha palette: gold + blue particles
+      this.color = Math.random() > 0.5
+        ? `rgba(212,168,83,${0.5 + Math.random()*0.4})`
+        : `rgba(74,143,212,${0.4 + Math.random()*0.4})`;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    }
+    update() {
+      if(this.x > canvas.width || this.x < 0) this.dx = -this.dx;
+      if(this.y > canvas.height || this.y < 0) this.dy = -this.dy;
+      if(mouse.x !== null) {
+        const ddx = mouse.x - this.x, ddy = mouse.y - this.y;
+        const dist = Math.sqrt(ddx*ddx + ddy*ddy);
+        if(dist < mouse.radius + this.size) {
+          const fx = ddx/dist, fy = ddy/dist;
+          const force = (mouse.radius - dist)/mouse.radius;
+          this.x -= fx * force * 4;
+          this.y -= fy * force * 4;
+        }
+      }
+      this.x += this.dx;
+      this.y += this.dy;
+      this.draw();
+    }
+  }
+
+  function init() {
+    particles = [];
+    const n = Math.floor((canvas.width * canvas.height) / 9000);
+    for(let i=0;i<n;i++){
+      const size = 1 + Math.random()*2;
+      const x = size*2 + Math.random()*(canvas.width - size*4);
+      const y = size*2 + Math.random()*(canvas.height - size*4);
+      const dx = (Math.random()*.5)-.25;
+      const dy = (Math.random()*.5)-.25;
+      particles.push(new Particle(x,y,dx,dy,size));
+    }
+  }
+
+  function connect() {
+    const W = canvas.width, H = canvas.height;
+    const thresh = (W/7)*(H/7);
+    for(let a=0;a<particles.length;a++){
+      for(let b=a+1;b<particles.length;b++){
+        const dist2 = (particles[a].x-particles[b].x)**2 + (particles[a].y-particles[b].y)**2;
+        if(dist2 < thresh){
+          const op = Math.max(0, 0.9 - dist2/thresh);
+          // white near mouse, gold/blue otherwise
+          let nearMouse = false;
+          if(mouse.x!==null){
+            const dm = Math.sqrt((particles[a].x-mouse.x)**2+(particles[a].y-mouse.y)**2);
+            nearMouse = dm < mouse.radius;
+          }
+          ctx.strokeStyle = nearMouse
+            ? `rgba(255,255,255,${op})`
+            : `rgba(212,168,83,${op*0.6})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(particles[a].x, particles[a].y);
+          ctx.lineTo(particles[b].x, particles[b].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function resize() {
+    const section = document.getElementById('story');
+    canvas.width = section.offsetWidth;
+    canvas.height = section.offsetHeight;
+    init();
+  }
+
+  function animate() {
+    rafId = requestAnimationFrame(animate);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => p.update());
+    connect();
+  }
+
+  // Track mouse relative to canvas position
+  document.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+  });
+  document.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+
+  window.addEventListener('resize', resize);
+  resize();
+  animate();
+
+  // Pause when out of view, resume when in view (perf)
+  const io = new IntersectionObserver(entries => {
+    if(entries[0].isIntersecting){ if(!rafId) animate(); }
+    else { cancelAnimationFrame(rafId); rafId = null; }
+  }, { threshold: 0 });
+  io.observe(document.getElementById('story'));
+})();
+
+// STORY — left side stagger
+(function(){
+  const lhs=document.getElementById('storyLhs');
+  if(!lhs)return;
+  const items=[...lhs.children];
+  gsap.fromTo(items,{opacity:0,x:-30},{opacity:1,x:0,duration:.8,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:lhs,start:'top 75%',once:true}});
+})();
+
+// STORY — 3D card stack entrance + mouse parallax
+(function(){
+  const stack=document.getElementById('story3dStack');
+  if(!stack)return;
+  gsap.fromTo(stack,{opacity:0,y:50,rotateY:-15},{opacity:1,y:0,rotateY:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:stack,start:'top 78%',once:true}});
+  stack.addEventListener('mousemove',e=>{
+    const r=stack.getBoundingClientRect();
+    const rx=((e.clientY-r.top)/r.height-.5)*10;
+    const ry=((e.clientX-r.left)/r.width-.5)*-10;
+    gsap.to(stack,{rotateX:rx,rotateY:ry,duration:.6,ease:'power2.out'});
+  });
+  stack.addEventListener('mouseleave',()=>gsap.to(stack,{rotateX:0,rotateY:0,duration:1,ease:'back.out(1.4)'}));
+})();
+
+// STORY STAT CHIPS — 3D entrance
+document.querySelectorAll('.stat-chip').forEach((chip,i)=>{
+  gsap.fromTo(chip,{opacity:0,y:20,rotateX:15},{opacity:1,y:0,rotateX:0,duration:.7,delay:i*.1,ease:'back.out(1.4)',scrollTrigger:{trigger:chip,start:'top 88%',once:true}});
+});
+
+// LAMP EFFECT
+(function initLamp(){
+  const container=document.getElementById('lampContainer');
+  if(!container)return;
+  const left=document.getElementById('lampLeft');
+  const right=document.getElementById('lampRight');
+  const orb=document.getElementById('lampOrb');
+  const line=document.getElementById('lampLine');
+  const text=document.getElementById('lampText');
+  const tl=gsap.timeline({scrollTrigger:{trigger:container,start:'top 80%',once:true}});
+  tl.to([left,right],{opacity:1,width:'30rem',duration:1.2,ease:'power3.out'})
+    .to(orb,{opacity:1,width:'16rem',duration:1,ease:'power3.out'},'-=0.8')
+    .to(line,{opacity:1,width:'30rem',duration:.8,ease:'power3.out'},'-=0.6')
+    .to(text,{opacity:1,y:0,duration:.9,ease:'power3.out'},'-=0.4');
+})();
+
+// QUALITY CARDS — 3D glass entrance + mouse tilt
+document.querySelectorAll('.qcard').forEach((card,i)=>{
+  gsap.to(card,{opacity:1,y:0,rotateX:0,duration:.8,delay:(i%3)*.12,ease:'back.out(1.3)',
+    scrollTrigger:{trigger:card,start:'top 87%',once:true}});
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const rx=((e.clientY-r.top)/r.height-.5)*12;
+    const ry=((e.clientX-r.left)/r.width-.5)*-12;
+    gsap.to(card,{rotateX:rx,rotateY:ry,duration:.4,ease:'power2.out'});
+    const sheen=card.querySelector('.qcard-sheen');
+    if(sheen){
+      const mx=((e.clientX-r.left)/r.width)*100;
+      const my=((e.clientY-r.top)/r.height)*100;
+      sheen.style.setProperty('--mx',mx+'%');
+      sheen.style.setProperty('--my',my+'%');
+    }
+  });
+  card.addEventListener('mouseleave',()=>gsap.to(card,{rotateX:0,rotateY:0,duration:.8,ease:'back.out(1.5)'}));
+});
+
+// GOOEY TEXT MORPHING
+function makeGooey(id1,id2,words,scaleOut=1.2,scaleIn=0.8){
+  const t1=document.getElementById(id1);
+  const t2=document.getElementById(id2);
+  if(!t1||!t2)return;
+  let idx=0;
+  t1.textContent=words[0];
+  t2.textContent=words[1]||words[0];
+  gsap.set(t2,{opacity:0,scale:scaleIn,filter:'blur(8px)'});
+  function morph(){
+    const next=(idx+1)%words.length;
+    const tl=gsap.timeline({onComplete:()=>{idx=next;setTimeout(morph,1800);}});
+    tl.to(t1,{opacity:0,scale:scaleOut,filter:'blur(8px)',duration:.5,ease:'power2.in'})
+      .set(t2,{textContent:words[next],opacity:0,scale:scaleIn,filter:'blur(8px)'})
+      .to(t2,{opacity:1,scale:1,filter:'blur(0px)',duration:.6,ease:'power2.out'})
+      .set(t1,{opacity:1,scale:1,filter:'blur(0px)',textContent:words[next]})
+      .set(t2,{opacity:0,scale:scaleIn,filter:'blur(8px)'});
+  }
+  setTimeout(morph,1800);
+}
+makeGooey('gtText1','gtText2',['Pure','Fresh','Natural','Trusted','Healthy','Tasty','Suvidha']);
+
+// BACKGROUND PATHS — Order Today (exact FloatingPaths formula from component)
+(function initBackgroundPaths(){
+  const NS='http://www.w3.org/2000/svg';
+
+  // Exact path formula from BackgroundPaths component
+  function pathD(i, position){
+    return `M-${380-i*5*position} -${189+i*6}`+
+           `C-${380-i*5*position} -${189+i*6} `+
+           `-${312-i*5*position} ${216-i*6} `+
+           `${152-i*5*position} ${343-i*6}`+
+           `C${616-i*5*position} ${470-i*6} `+
+           `${684-i*5*position} ${875-i*6} `+
+           `${684-i*5*position} ${875-i*6}`;
+  }
+
+  function buildPaths(svgEl, position){
+    if(!svgEl) return;
+    svgEl.setAttribute('preserveAspectRatio','xMidYMid slice');
+    for(let i=0;i<36;i++){
+      const p = document.createElementNS(NS,'path');
+      const d = pathD(i, position);
+      p.setAttribute('d', d);
+      p.setAttribute('fill','none');
+      // Suvidha palette: alternate gold and blue tones, matching component opacity formula
+      const isGold = i % 3 !== 1;
+      const op = 0.08 + i * 0.018;
+      p.setAttribute('stroke', isGold
+        ? `rgba(212,168,83,${op})`
+        : `rgba(74,143,212,${op})`);
+      p.setAttribute('stroke-width', String(0.5 + i*0.03));
+
+      // Animate: pathLength oscillation via stroke-dasharray/dashoffset
+      // Get total path length after appending
+      svgEl.appendChild(p);
+      const len = p.getTotalLength ? p.getTotalLength() : 800;
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len * 0.7; // start at pathLength 0.3
+
+      const dur = 20 + Math.random()*10;
+      const delay = -(Math.random()*dur); // stagger start
+
+      // Opacity pulse
+      gsap.to(p,{
+        strokeOpacity: 0.3,
+        duration: dur/2,
+        repeat:-1, yoyo:true,
+        ease:'sine.inOut',
+        delay
+      });
+      // pathOffset — animate dashoffset from 0 → len → 0
+      gsap.fromTo(p,
+        {strokeDashoffset: len*0.7},
+        {strokeDashoffset: -len*0.3, duration:dur, repeat:-1, ease:'none', delay}
+      );
+    }
+  }
+
+  buildPaths(document.getElementById('bpSvg1'), 1);
+  buildPaths(document.getElementById('bpSvg2'), -1);
+
+  // Letter-by-letter heading animation (BackgroundPaths style)
+  const heading = document.getElementById('bpHeading');
+  if(heading){
+    const lines = [
+      {text:'Fresh dairy,', color:'var(--text)'},
+      {text:'every morning.', color:'var(--gold)'}
+    ];
+    heading.innerHTML = '';
+    let allSpans = [];
+    lines.forEach((line,li)=>{
+      const lineEl = document.createElement('div');
+      lineEl.style.cssText='overflow:hidden;display:block;';
+      const words = line.text.split(' ');
+      words.forEach((word,wi)=>{
+        const wordEl = document.createElement('span');
+        wordEl.style.cssText='display:inline-block;margin-right:.35em;';
+        word.split('').forEach(char=>{
+          const s = document.createElement('span');
+          s.textContent = char;
+          s.style.cssText=`display:inline-block;color:${line.color};`;
+          wordEl.appendChild(s);
+          allSpans.push(s);
+        });
+        lineEl.appendChild(wordEl);
+      });
+      heading.appendChild(lineEl);
+    });
+
+    // Animate on scroll into view
+    ScrollTrigger.create({
+      trigger:'#milk-cta', start:'top 75%', once:true,
+      onEnter:()=>{
+        gsap.fromTo(allSpans,
+          {y:80, opacity:0},
+          {y:0, opacity:1, duration:.7, stagger:.025, ease:'back.out(1.4)'}
+        );
+        gsap.to('#bpChip',{opacity:1,y:0,duration:.6,ease:'power3.out'});
+        gsap.to('#bpBody',{opacity:1,y:0,duration:.7,delay:.4,ease:'power3.out'});
+        gsap.to('#bpBtnWrap',{opacity:1,y:0,duration:.7,delay:.6,ease:'power3.out'});
+      }
+    });
+
+    // Start invisible
+    gsap.set(allSpans,{y:80,opacity:0});
+    gsap.set('#bpChip',{opacity:0,y:16});
+  }
+})();
+
+
+</script>
+</body>
+</html>
